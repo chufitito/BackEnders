@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrada de Estoque - Sistema de Estoque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">📦 Sistema de Estoque - IFMT</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Dashboard</a>
+                <a class="nav-link" href="/produtos">Produtos</a>
+                <a class="nav-link" href="/fornecedores">Fornecedores</a>
+                <a class="nav-link" href="/lotes">Lotes</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5" style="max-width: 700px;">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-success text-white py-3">
+                <h4 class="mb-0"><i class="bi bi-box-arrow-in-down me-2"></i> Registrar Entrada de Mercadorias</h4>
+            </div>
+            <div class="card-body p-4">
+                <form th:action="@{/movimentacoes/entrada}" method="post">
+
+                    <div class="mb-3">
+                        <label for="loteId" class="form-label fw-bold">Selecione o Lote de Destino</label>
+                        <select id="loteId" name="loteId" class="form-select" required>
+                            <option value="">Escolha o lote...</option>
+                            <option th:each="lote : ${lotes}" th:value="${lote.id}" 
+                                    th:text="${'Lote: ' + lote.numeroLote + ' | Produto: ' + lote.produto.nome + ' (Validade: ' + #temporals.format(lote.dataValidade, 'dd/MM/yyyy') + ')'}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="quantidade" class="form-label fw-bold">Quantidade Entrando</label>
+                        <input type="number" id="quantidade" name="quantidade" class="form-control" required min="1" placeholder="Ex: 50">
+                        <div class="form-text"><i class="bi bi-info-circle"></i> A quantidade informada será somada ao saldo atual do lote selecionado.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <a href="/" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar ao Painel</a>
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Confirmar Entrada</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

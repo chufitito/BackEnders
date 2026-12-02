@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Principal - Sistema de Estoque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .sidebar { min-height: 100vh; background-color: #212529; color: #fff; }
+        .sidebar .nav-link { color: rgba(255,255,255,.75); padding: 12px 20px; border-radius: 6px; margin-bottom: 5px; transition: all 0.2s; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background-color: rgba(255,255,255,.1); }
+        .main-content { padding: 30px; }
+        .card-stat { border: none; border-radius: 10px; transition: transform 0.2s; }
+        .card-stat:hover { transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse p-3">
+                <div class="position-sticky">
+                    <h4 class="text-white py-3 px-2 border-bottom border-secondary">📦 IFMT Estoque</h4>
+                    <ul class="nav flex-column mt-3">
+                        <li class="nav-item"><a class="nav-link active" href="/"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/produtos"><i class="bi bi-box-seam me-2"></i> Produtos</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/fornecedores"><i class="bi bi-truck me-2"></i> Fornecedores</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/lotes"><i class="bi bi-layers me-2"></i> Lotes (FEFO)</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/movimentacoes"><i class="bi bi-clock-history me-2"></i> Histórico</a></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                    <h1 class="h2">Painel de Controle</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a href="/movimentacoes/entrada" class="btn btn-sm btn-success me-2"><i class="bi bi-plus-circle"></i> Entrada</a>
+                        <a href="/movimentacoes/saida" class="btn btn-sm btn-danger"><i class="bi bi-dash-circle"></i> Saída (FEFO)</a>
+                    </div>
+                </div>
+
+                <!-- Metrics Cards -->
+                <div class="row text-white mb-4">
+                    <div class="col-md-4">
+                        <div class="card card-stat bg-primary shadow-sm mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title text-uppercase text-white-50"><i class="bi bi-box-seam"></i> Total de Produtos</h6>
+                                <h3 class="display-6 fw-bold my-2" th:text="${totalProdutos}">0</h3>
+                                <a href="/produtos" class="text-white text-decoration-none small">Ver produtos &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card card-stat bg-warning text-dark shadow-sm mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title text-uppercase text-dark-50"><i class="bi bi-exclamation-triangle"></i> Próximos do Vencimento</h6>
+                                <h3 class="display-6 fw-bold my-2" th:text="${#lists.size(proximosVencimento)}">0</h3>
+                                <span class="small">Lotes vencendo em até 30 dias</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card card-stat bg-danger shadow-sm mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title text-uppercase text-white-50"><i class="bi bi-x-circle"></i> Lotes Vencidos</h6>
+                                <h3 class="display-6 fw-bold my-2" th:text="${#lists.size(vencidos)}">0</h3>
+                                <span class="small">Requer descarte imediato</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warning Table: Proximos Vencimento -->
+                <div class="card shadow-sm mb-4 border-0" th:if="${not #lists.isEmpty(proximosVencimento)}">
+                    <div class="card-header bg-warning text-dark fw-bold py-3">
+                        <i class="bi bi-clock-history"></i> Alerta: Lotes Próximos ao Vencimento
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Produto</th>
+                                        <th>Nº do Lote</th>
+                                        <th>Qtd. Restante</th>
+                                        <th>Data de Validade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="lote : ${proximosVencimento}">
+                                        <td th:text="${lote.produto.nome}">Nome do Produto</td>
+                                        <td><span class="badge bg-secondary" th:text="${lote.numeroLote}">LOTE-001</span></td>
+                                        <td th:text="${lote.quantidade}">50</td>
+                                        <td class="text-danger fw-bold" th:text="${#temporals.format(lote.dataValidade, 'dd/MM/yyyy')}">10/12/2026</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Critical Table: Vencidos -->
+                <div class="card shadow-sm mb-4 border-0" th:if="${not #lists.isEmpty(vencidos)}">
+                    <div class="card-header bg-danger text-white fw-bold py-3">
+                        <i class="bi bi-slash-circle"></i> Atenção Crítica: Lotes Vencidos
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Produto</th>
+                                        <th>Nº do Lote</th>
+                                        <th>Quantidade</th>
+                                        <th>Validade Expirada em</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="lote : ${vencidos}">
+                                        <td th:text="${lote.produto.nome}">Produto</td>
+                                        <td><span class="badge bg-dark" th:text="${lote.numeroLote}">LOTE-X</span></td>
+                                        <td th:text="${lote.quantidade}">10</td>
+                                        <td class="text-danger fw-bold" th:text="${#temporals.format(lote.dataValidade, 'dd/MM/yyyy')}">01/01/2026</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success State -->
+                <div class="alert alert-success shadow-sm border-0 py-3" th:if="${#lists.isEmpty(proximosVencimento) and #lists.isEmpty(vencidos)}">
+                    <i class="bi bi-check-circle-fill me-2"></i> Tudo em ordem! Não há lotes vencidos ou próximos ao vencimento no momento.
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
